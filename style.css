@@ -1,0 +1,90 @@
+
+body {
+    font-family: sans-serif; 
+    padding: 20px;
+    background-color: #f0f0f0; 
+}
+
+.card {
+    background-color: white;
+    border: 2px solid black; 
+    width: 400px;
+    margin: 0 auto; 
+    padding: 20px;
+}
+
+
+.title {
+    text-align: center;
+    color: black;
+    border-bottom: 2px solid black; 
+    padding-bottom: 10px;
+}
+
+
+.section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed gray;
+}
+
+
+.section:last-child {
+    border-bottom: none;
+}
+
+
+.btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: lightgray;
+    border: 1px solid black;
+    margin-bottom: 10px;
+}
+
+
+.btn-blue {
+    background-color: lightblue;
+}
+
+.btn-green {
+    background-color: lightgreen;
+}
+
+
+.categories-list {
+    border: 1px solid gray;
+    padding: 10px 10px 10px 30px; 
+    background-color: white;
+}
+
+
+.joke-box {
+    border: 1px solid black;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #ffffcc; 
+}
+
+.joke-question {
+    font-weight: bold;
+}
+
+.joke-answer {
+    font-style: italic;
+    color: darkblue;
+}
+
+
+.error-msg {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+}
+
+
+.hidden {
+    display: none;
+}

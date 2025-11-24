@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Jokebook Lab</title>
+
+        <style>
+            /* STYL "STUDENCKI" / LABORATORYJNY */
+            body {
+                /* Czcionka jak w terminalu lub edytorze kodu */
+                font-family: "Courier New", Courier, monospace;
+                background-color: #f0f0f0;
+                color: #000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+            }
+
+            .card {
+                background: #fff;
+                padding: 20px;
+                width: 100%;
+                max-width: 600px;
+                /* Prosta, czarna ramka bez zaokrągleń */
+                border: 2px solid #000;
+                /* "Twardy" cień, bez rozmycia - styl retro */
+                box-shadow: 8px 8px 0px #000;
+            }
+
+            .title {
+                text-align: center;
+                text-transform: uppercase;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+                margin-top: 0;
+            }
+
+            .section {
+                margin-bottom: 20px;
+                padding-bottom: 20px;
+                border-bottom: 1px dashed #000;
+            }
+
+            /* Przyciski wyglądają technicznie */
+            .btn {
+                display: block;
+                width: 100%;
+                padding: 10px;
+                font-family: inherit;
+                font-weight: bold;
+                font-size: 1rem;
+                cursor: pointer;
+                background: #fff;
+                border: 2px solid #000;
+                margin-bottom: 10px;
+                /* Efekt kliknięcia bez animacji */
+                box-shadow: 4px 4px 0px #ccc;
+                transition: none;
+            }
+
+            .btn:hover {
+                background: #e0e0e0;
+            }
+
+            .btn:active {
+                /* Efekt wciśnięcia przycisku */
+                transform: translate(2px, 2px);
+                box-shadow: 2px 2px 0px #000;
+            }
+
+            .categories-list {
+                list-style-type: square; /* Kwadratowe wypunktowanie */
+                padding-left: 20px;
+                border: 1px solid #000;
+                padding: 10px 10px 10px 30px;
+                background: #fafafa;
+            }
+
+            .joke-box {
+                margin-top: 15px;
+                padding: 15px;
+                border: 2px solid #000;
+                background-color: #ffffcc; /* Klasyczny żółty kolor notatek */
+            }
+
+            .joke-category-label {
+                font-size: 0.8rem;
+                color: #555;
+                margin: 0;
+                text-decoration: underline;
+            }
+
+            .joke-question {
+                margin: 10px 0;
+                font-weight: bold;
+            }
+
+            .joke-answer {
+                font-style: italic;
+                margin-top: 10px;
+                padding-left: 10px;
+                border-left: 3px solid #000;
+            }
+
+            .error-msg {
+                color: red;
+                font-weight: bold;
+                border: 1px solid red;
+                padding: 5px;
+                margin-top: 10px;
+                background: #ffe6e6;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            /* Stopka */
+            .footer {
+                margin-top: 20px;
+                font-size: 0.7rem;
+                text-align: right;
+                color: #666;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1 class="title">Zadanie 4.3: Jokebook</h1>
+
+            <div class="section">
+                <p>Krok 1: Pobierz dane słownikowe</p>
+                <button onclick="getCategories()" class="btn">
+                    [ GET /categories ]
+                </button>
+
+                <div id="categories-container" class="hidden">
+                    <p>Otrzymane dane:</p>
+                    <ul id="categories-list" class="categories-list"></ul>
+                </div>
+            </div>
+
+            <div>
+                <p>Krok 2: Pobierz losowy obiekt</p>
+                <button onclick="getRandomJoke()" class="btn">
+                    [ GET /joke/:category ]
+                </button>
+
+                <div id="joke-container" class="joke-box hidden">
+                    <p class="joke-category-label">
+                        Kategoria: <span id="joke-category">...</span>
+                    </p>
+                    <div id="joke-question" class="joke-question"></div>
+                    <div id="joke-answer" class="joke-answer"></div>
+                </div>
+
+                <p id="error-msg" class="error-msg hidden"></p>
+            </div>
+
+            <div class="footer">
+                Status: Ready<br />
+                Server: Node.js/Express
+            </div>
+        </div>
+
+        <script>
+            const API_URL = "/jokebook";
+
+            async function getCategories() {
+                const listElement = document.getElementById("categories-list");
+                const container = document.getElementById(
+                    "categories-container",
+                );
+                const errorMsg = document.getElementById("error-msg");
+
+                listElement.innerHTML = "";
+                errorMsg.classList.add("hidden");
+
+                try {
+                    const response = await fetch(`${API_URL}/categories`);
+                    if (!response.ok) throw new Error("Server Error");
+
+                    const categories = await response.json();
+
+                    categories.forEach((cat) => {
+                        const li = document.createElement("li");
+                        li.textContent = cat;
+                        listElement.appendChild(li);
+                    });
+
+                    container.classList.remove("hidden");
+                } catch (error) {
+                    console.error(error);
+                    showError("Błąd połączenia (Check Console)");
+                }
+            }
+
+            async function getRandomJoke() {
+                const jokeContainer = document.getElementById("joke-container");
+                const errorMsg = document.getElementById("error-msg");
+
+                jokeContainer.classList.add("hidden");
+                errorMsg.classList.add("hidden");
+
+                try {
+                    const catResponse = await fetch(`${API_URL}/categories`);
+                    if (!catResponse.ok)
+                        throw new Error("Błąd pobierania kategorii");
+
+                    const categories = await catResponse.json();
+
+                    if (categories.length === 0) {
+                        showError("Tablica kategorii jest pusta");
+                        return;
+                    }
+
+                    const randomCategory =
+                        categories[
+                            Math.floor(Math.random() * categories.length)
+                        ];
+                    const jokeResponse = await fetch(
+                        `${API_URL}/joke/${randomCategory}`,
+                    );
+                    const jokeData = await jokeResponse.json();
+
+                    document.getElementById("joke-category").textContent =
+                        randomCategory;
+                    document.getElementById("joke-question").textContent =
+                        "Pytanie: " + jokeData.joke;
+                    document.getElementById("joke-answer").textContent =
+                        "Odpowiedź: " + jokeData.response;
+
+                    jokeContainer.classList.remove("hidden");
+                } catch (error) {
+                    console.error(error);
+                    showError("Wyjątek aplikacji (sprawdź logi)");
+                }
+            }
+
+            function showError(msg) {
+                const el = document.getElementById("error-msg");
+                el.textContent = "ERROR: " + msg;
+                el.classList.remove("hidden");
+            }
+        </script>
+    </body>
+</html>
